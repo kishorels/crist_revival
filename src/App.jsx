@@ -1,4 +1,43 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import {
+    ArrowLeft,
+    ArrowRight,
+    Baby,
+    BookOpen,
+    Cake,
+    CalendarDays,
+    Camera,
+    CircleDollarSign,
+    Church,
+    Clock,
+    Droplets,
+    Eye,
+    Expand,
+    Minimize,
+    Flame,
+    Gift,
+    HandHeart,
+    Handshake,
+    Heart,
+    HeartHandshake,
+    Home,
+    Mail,
+    MapPin,
+    MessageCircle,
+    Music,
+    Newspaper,
+    Phone,
+    Play,
+    Radio,
+    Send,
+    Sparkles,
+    Square,
+    TentTree,
+    Trash2,
+    Users,
+    UserRoundPlus,
+    X,
+} from "lucide-react";
 import logo from "./assets/christ_revival_logo.png";
 import landingPic from "./assets/landing-pic.jpeg";
 import churchPic from "./assets/chruch-pic.jpeg";
@@ -11,6 +50,8 @@ const COLORS = {
     goldLight: "#E8D5A3",
     goldDark: "#9A7A2E",
     navy: "#0D1B2A",
+    navyShine: "linear-gradient(135deg, #0E2A44 0%, #16476dff 48%, #09273dff 100%)",
+    navyShineSoft: "linear-gradient(135deg, rgba(14,42,68,0.96) 0%, rgba(12, 55, 88, 0.95) 48%, rgba(45,124,181,0.94) 100%)",
     navyMid: "#1A3A5C",
     navyLight: "#2B5F8E",
     cream: "#FAF6EF",
@@ -19,12 +60,20 @@ const COLORS = {
     text: "#1A1A2E",
     textMuted: "#5A6475",
     red: "#C0392B",
+    surface: "#FFFDF8",
+    line: "rgba(13,27,42,0.1)",
+    shadow: "0 18px 45px rgba(13,27,42,0.09)",
 };
 
 const FONTS = {
     display: "'Playfair Display', Georgia, serif",
     body: "'Lato', sans-serif",
     accent: "'Cormorant Garamond', Georgia, serif",
+};
+
+const ADMIN_CREDENTIALS = {
+    id: "crcadmin",
+    password: "crc@2025",
 };
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -78,7 +127,10 @@ const globalStyle = `
   .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
 
   .btn-primary {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     background: ${COLORS.gold};
     color: ${COLORS.navy};
     font-family: ${FONTS.body};
@@ -88,14 +140,19 @@ const globalStyle = `
     text-transform: uppercase;
     padding: 14px 32px;
     border: none;
+    border-radius: 4px;
     cursor: pointer;
-    transition: background 0.2s, transform 0.15s;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
     text-decoration: none;
+    box-shadow: 0 10px 24px rgba(154,122,46,0.18);
   }
-  .btn-primary:hover { background: ${COLORS.goldDark}; transform: translateY(-1px); }
+  .btn-primary:hover { background: ${COLORS.goldDark}; transform: translateY(-1px); box-shadow: 0 14px 30px rgba(154,122,46,0.24); }
 
   .btn-outline {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     background: transparent;
     color: ${COLORS.gold};
     font-family: ${FONTS.body};
@@ -105,6 +162,7 @@ const globalStyle = `
     text-transform: uppercase;
     padding: 12px 28px;
     border: 1.5px solid ${COLORS.gold};
+    border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s;
     text-decoration: none;
@@ -149,6 +207,7 @@ const globalStyle = `
     color: ${COLORS.text};
     outline: none;
     transition: border-color 0.2s;
+    border-radius: 4px;
   }
   input:focus, textarea:focus, select:focus { border-color: ${COLORS.gold}; }
   label { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: ${COLORS.textMuted}; display: block; margin-bottom: 6px; }
@@ -164,17 +223,266 @@ const globalStyle = `
     from { background-position: -200% center; }
     to { background-position: 200% center; }
   }
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes floatWish {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.75; }
+    50% { transform: translateY(-18px) scale(1.06); opacity: 1; }
+  }
+  @keyframes portraitGlow {
+    0%, 100% { box-shadow: 0 18px 45px rgba(0,0,0,0.22), 0 0 0 rgba(201,168,76,0); }
+    50% { box-shadow: 0 22px 60px rgba(0,0,0,0.28), 0 0 34px rgba(201,168,76,0.3); }
+  }
   .fade-up { animation: fadeUp 0.7s ease both; }
   .fade-up-2 { animation: fadeUp 0.7s 0.15s ease both; }
   .fade-up-3 { animation: fadeUp 0.7s 0.3s ease both; }
 
-  .card {
-    background: ${COLORS.white};
-    border: 1px solid ${COLORS.creamDark};
+  .card, .premium-card {
+    background: ${COLORS.surface};
+    border: 1px solid ${COLORS.line};
     padding: 28px;
-    transition: transform 0.2s, box-shadow 0.2s;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: 0 12px 28px rgba(13,27,42,0.06);
+    animation: cardReveal 0.55s ease both;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(13,27,42,0.08); }
+  .card::before, .premium-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.72), transparent 42%),
+      radial-gradient(circle at 18% 12%, rgba(201,168,76,0.16), transparent 32%);
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.28s ease;
+  }
+  .card::after, .premium-card::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: -75%;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    transform: rotate(18deg);
+    pointer-events: none;
+    transition: left 0.65s ease;
+    z-index: 2;
+  }
+  .card > *, .premium-card > * {
+    position: relative;
+    z-index: 1;
+  }
+  .card:hover, .premium-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(201,168,76,0.62);
+    box-shadow: 0 22px 55px rgba(13,27,42,0.14);
+  }
+  .card:hover::after, .premium-card:hover::after {
+    left: 128%;
+  }
+  .card:hover::before, .premium-card:hover::before {
+    opacity: 1;
+  }
+  .premium-grid > .premium-card:nth-child(2n) { animation-delay: 0.06s; }
+  .premium-grid > .premium-card:nth-child(3n) { animation-delay: 0.12s; }
+  .premium-grid > .premium-card:nth-child(4n) { animation-delay: 0.18s; }
+  .ministry-card .icon-chip {
+    transition: transform 0.28s ease, background 0.28s ease, border-color 0.28s ease;
+  }
+  .ministry-card:hover .icon-chip {
+    transform: translateY(-4px) scale(1.06);
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(201,168,76,0.62);
+  }
+  .today-showcase .wish-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.18);
+    animation: floatWish 5s ease-in-out infinite;
+  }
+  .today-showcase .wish-orb:nth-child(2) { animation-delay: 1.1s; }
+  .today-showcase .wish-orb:nth-child(3) { animation-delay: 2s; }
+  .today-person {
+    transition: transform 0.28s ease;
+    text-align: center;
+  }
+  .today-person:hover {
+    transform: translateY(-8px);
+  }
+  .today-person > div:first-child {
+    animation: portraitGlow 3.2s ease-in-out infinite;
+  }
+  .today-person-info {
+    width: 100%;
+    max-width: 280px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+  }
+  .today-person-name {
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .today-person-meta {
+    line-height: 1.45;
+    max-width: 260px;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 9px;
+    height: 18px;
+    border-radius: 2px;
+    background: ${COLORS.gold};
+    opacity: 0.78;
+    animation: floatWish 4.6s ease-in-out infinite;
+  }
+  .confetti-piece:nth-child(2n) { background: ${COLORS.goldLight}; animation-delay: 0.7s; }
+  .confetti-piece:nth-child(3n) { background: rgba(255,255,255,0.75); animation-delay: 1.4s; }
+  .today-showcase:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    min-height: 100vh !important;
+    border-radius: 0;
+    padding: clamp(48px, 5vw, 92px) !important;
+  }
+  .today-showcase:fullscreen h2 {
+    font-size: clamp(78px, 9vw, 150px) !important;
+  }
+  .today-showcase:fullscreen .today-people {
+    gap: clamp(48px, 7vw, 110px) !important;
+    align-items: flex-start;
+  }
+  .today-showcase:fullscreen .today-person {
+    min-width: 260px !important;
+    gap: 24px !important;
+  }
+  .today-showcase:fullscreen .today-person-info {
+    max-width: 340px;
+    min-height: 104px;
+    justify-content: flex-start;
+  }
+  .today-showcase:fullscreen .member-portrait {
+    width: clamp(220px, 18vw, 320px) !important;
+    height: clamp(220px, 18vw, 320px) !important;
+  }
+  .today-showcase:fullscreen .today-person h3 {
+    font-size: clamp(34px, 3vw, 54px) !important;
+  }
+  .today-showcase:fullscreen .today-person-meta {
+    font-size: 14px !important;
+  }
+
+  @media (max-width: 640px) {
+    .wishes-hero {
+      padding: 74px 18px 44px !important;
+    }
+    .wishes-hero h1 {
+      font-size: 34px !important;
+      line-height: 1.05 !important;
+    }
+    .wishes-hero p {
+      font-size: 13px !important;
+      line-height: 1.55 !important;
+    }
+    .wish-type-switch {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px !important;
+      width: 100%;
+    }
+    .wish-type-switch button {
+      padding: 12px 10px !important;
+      font-size: 10px !important;
+      justify-content: center;
+      letter-spacing: 1.2px !important;
+    }
+    .today-showcase {
+      min-height: auto !important;
+      padding: 74px 18px 34px !important;
+      border-radius: 8px;
+    }
+    .today-fullscreen-btn {
+      top: 12px !important;
+      right: 12px !important;
+      padding: 8px 10px !important;
+      font-size: 0 !important;
+    }
+    .today-fullscreen-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+    .today-showcase h2 {
+      font-size: clamp(40px, 13vw, 58px) !important;
+      line-height: 1 !important;
+      margin-bottom: 12px !important;
+    }
+    .today-showcase .today-message {
+      font-size: 18px !important;
+      line-height: 1.35 !important;
+      margin-bottom: 28px !important;
+    }
+    .today-people {
+      flex-direction: column;
+      align-items: center;
+      gap: 28px !important;
+    }
+    .today-person {
+      min-width: 0 !important;
+      width: 100%;
+      gap: 12px !important;
+    }
+    .today-person .member-portrait {
+      width: 138px !important;
+      height: 138px !important;
+    }
+    .today-person-info {
+      min-height: auto;
+      max-width: 260px;
+    }
+    .today-person-name {
+      font-size: 24px !important;
+      margin-bottom: 4px !important;
+    }
+    .today-person-meta {
+      font-size: 10px !important;
+      letter-spacing: 1.4px !important;
+    }
+    .today-showcase:fullscreen {
+      padding: 70px 16px 28px !important;
+      overflow-y: auto;
+      justify-content: flex-start !important;
+    }
+    .today-showcase:fullscreen h2 {
+      font-size: clamp(46px, 15vw, 72px) !important;
+    }
+    .today-showcase:fullscreen .member-portrait {
+      width: 156px !important;
+      height: 156px !important;
+    }
+  }
+
+  .icon-chip {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(201,168,76,0.14), rgba(43,95,142,0.08));
+    color: ${COLORS.gold};
+    border: 1px solid rgba(201,168,76,0.22);
+  }
 
   .notification-dot {
     width: 8px; height: 8px;
@@ -211,6 +519,7 @@ const globalStyle = `
     .footer-grid { grid-template-columns: 1fr !important; text-align: center; }
     .footer-brand { align-items: center !important; }
     .footer-social { justify-content: center; }
+    .wish-presentation { grid-template-columns: 1fr !important; text-align: center; }
   }
 
   @keyframes slideDown {
@@ -221,7 +530,7 @@ const globalStyle = `
   .mobile-nav-overlay {
     position: fixed;
     inset: 0;
-    background: ${COLORS.navy};
+    background: ${COLORS.navyShine};
     z-index: 2000;
     display: flex;
     flex-direction: column;
@@ -251,9 +560,9 @@ const INITIAL_MEETINGS = [
 ];
 
 const MEMBERS = [
-    { id: 1, name: "Benjamin Thomas", birthday: "04-27", anniversary: null, phone: "+91 98400 12345", role: "Deacon" },
-    { id: 2, name: "Mary & John Abraham", birthday: null, anniversary: "04-28", phone: "+91 94440 67890", role: "Member" },
-    { id: 3, name: "Grace Samuel", birthday: "05-02", anniversary: null, phone: "+91 89390 11111", role: "Choir Lead" },
+    { id: 1, name: "Benjamin Thomas", birthday: "05-20", anniversary: null, phone: "+91 98400 12345", role: "Deacon", photo: pastorPic },
+    { id: 2, name: "Mary & John Abraham", birthday: null, anniversary: "05-20", phone: "+91 94440 67890", role: "Member" },
+    { id: 3, name: "Grace Samuel", birthday: "05-20", anniversary: null, phone: "+91 89390 11111", role: "Choir Lead", photo: sisterPic },
     { id: 4, name: "Paul & Ruth Daniel", birthday: null, anniversary: "05-05", phone: "+91 97890 22222", role: "Elder" },
     { id: 5, name: "Joseph Varghese", birthday: "04-30", anniversary: null, phone: "+91 99010 33333", role: "Member" },
     { id: 6, name: "Esther & Matthew Raj", birthday: null, anniversary: "05-08", phone: "+91 90000 44444", role: "Member" },
@@ -271,15 +580,18 @@ const SERMONS = [
     { id: 3, title: "ரகசிய யோசனை", series: "Tamil Christian Message", speaker: "Mrs. Vanaja Aji", date: "Recent", duration: "Video", verse: "Christ Revival Centre", url: "https://www.youtube.com/watch?v=eYSs5EXsho8", thumbnail: "https://img.youtube.com/vi/eYSs5EXsho8/hqdefault.jpg" },
     { id: 4, title: "Peridhana Magimai | Greater Glory", series: "Worship Music Video", speaker: "Christ Revival Centre", date: "Recent", duration: "Music Video", verse: "Tamil Christian Song", url: "https://www.youtube.com/watch?v=eqma7F1Pufg", thumbnail: "https://img.youtube.com/vi/eqma7F1Pufg/hqdefault.jpg" },
     { id: 5, title: "Vaanathi Vaanangal Kollathavare", series: "Live Worship", speaker: "Christ Revival Centre", date: "Recent", duration: "Live", verse: "Spirit-filled Worship", url: "https://www.youtube.com/watch?v=tFKITGRiIyY", thumbnail: "https://img.youtube.com/vi/tFKITGRiIyY/hqdefault.jpg" },
+    { id: 6, title: "Christ Revival Centre Message", series: "Tamil Christian Message", speaker: "Christ Revival Centre", date: "Recent", duration: "Video", verse: "Christ Revival Centre", url: "https://www.youtube.com/watch?v=mysvClnS47Y", thumbnail: "https://img.youtube.com/vi/mysvClnS47Y/hqdefault.jpg" },
+    { id: 7, title: "Christ Revival Centre Sermon", series: "Tamil Christian Message", speaker: "Christ Revival Centre", date: "Recent", duration: "Video", verse: "Christ Revival Centre", url: "https://www.youtube.com/watch?v=bBsUeg087n4", thumbnail: "https://img.youtube.com/vi/bBsUeg087n4/hqdefault.jpg" },
+    { id: 8, title: "Christ Revival Centre Worship", series: "Worship & Message", speaker: "Christ Revival Centre", date: "Recent", duration: "Video", verse: "Christ Revival Centre", url: "https://www.youtube.com/watch?v=232JM-IqeA0", thumbnail: "https://img.youtube.com/vi/232JM-IqeA0/hqdefault.jpg" },
 ];
 
 const GALLERY = [
-    { label: "Worship Service", color: "#1A3A5C", icon: "✝" },
-    { label: "Baptism Service", color: "#0D1B2A", icon: "💧" },
-    { label: "Youth Camp", color: "#2B5F8E", icon: "⛺" },
-    { label: "Community Outreach", color: "#9A7A2E", icon: "🤝" },
-    { label: "Christmas Celebration", color: "#C0392B", icon: "⭐" },
-    { label: "Prayer Night", color: "#1A1A2E", icon: "🙏" },
+    { label: "Worship Service", color: "#1A3A5C", Icon: Church },
+    { label: "Baptism Service", color: "#0D1B2A", Icon: Droplets },
+    { label: "Youth Camp", color: "#2B5F8E", Icon: TentTree },
+    { label: "Community Outreach", color: "#9A7A2E", Icon: Handshake },
+    { label: "Christmas Celebration", color: "#C0392B", Icon: Sparkles },
+    { label: "Prayer Night", color: "#1A1A2E", Icon: HandHeart },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -314,6 +626,44 @@ function getUpcomingNotifications(members) {
     return notes.sort((a, b) => a.days - b.days);
 }
 
+function getWishEvents(members) {
+    const now = new Date();
+    return members.flatMap(member => (
+        [
+            { type: "birthday", date: member.birthday, title: "Birthday", message: "May this new year be filled with grace, joy, and God's abundant favor." },
+            { type: "anniversary", date: member.anniversary, title: "Wedding Anniversary", message: "May your family continue to shine with love, unity, and God's blessing." },
+        ]
+            .filter(item => item.date)
+            .map(item => {
+                const [month, day] = item.date.split("-").map(Number);
+                const eventDate = new Date(now.getFullYear(), month - 1, day);
+                if (eventDate < new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+                    eventDate.setFullYear(now.getFullYear() + 1);
+                }
+                const days = Math.ceil((eventDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+                return { ...item, name: member.name, role: member.role, photo: member.photo, days, displayDate: eventDate.toLocaleDateString("en-IN", { day: "numeric", month: "long" }) };
+            })
+    )).sort((a, b) => a.days - b.days);
+}
+
+function loadStoredState(key, fallback) {
+    try {
+        const stored = localStorage.getItem(key);
+        return stored ? JSON.parse(stored) : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function applyTodayWishDemoDates(members) {
+    return members.map(member => {
+        if (member.name === "Benjamin Thomas") return { ...member, birthday: "05-20" };
+        if (member.name === "Grace Samuel") return { ...member, birthday: "05-20" };
+        if (member.name === "Mary & John Abraham") return { ...member, anniversary: "05-20" };
+        return member;
+    });
+}
+
 // ─── Components ───────────────────────────────────────────────────────────────
 
 // Cross SVG Icon
@@ -326,27 +676,45 @@ function CrossIcon({ size = 24, color = COLORS.gold }) {
     );
 }
 
-// Dove SVG
-function DoveIcon({ size = 32, color = COLORS.gold }) {
+function IconBadge({ Icon, size = 24, color = COLORS.gold, style = {} }) {
     return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-            <path d="M8 28c0-8 8-16 20-16 4 0 8 2 10 4l4-8-8 2c-2-4-6-6-10-6C12 4 4 14 4 24c0 6 4 12 10 14l2-4c-4-2-8-6-8-10z" fill={color} opacity="0.3" />
-            <path d="M36 14c-2 0-4 2-6 4L22 30c4 0 8-2 10-6 4 2 6 6 6 10 0 2-2 4-4 4-4 0-8-4-10-8l-4 4c4 6 10 10 16 10 4 0 8-4 8-8 0-6-4-12-8-14l2-4-2-4z" fill={color} />
-            <circle cx="38" cy="12" r="2" fill={color} />
-        </svg>
+        <span className="icon-chip" style={style}>
+            <Icon size={size} color={color} strokeWidth={1.8} />
+        </span>
+    );
+}
+
+function CelebrationIcon({ type, size = 18, color = COLORS.gold }) {
+    const Icon = type === "birthday" ? Cake : HeartHandshake;
+    return <Icon size={size} color={color} strokeWidth={1.8} />;
+}
+
+function MemberPortrait({ name, photo, size = 96, featured = false }) {
+    const initials = name.split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase();
+    return (
+        <div className="member-portrait" style={{
+            width: size,
+            height: size,
+            borderRadius: "50%",
+            padding: featured ? 5 : 4,
+            background: `linear-gradient(135deg, ${COLORS.goldLight}, ${COLORS.gold})`,
+            boxShadow: featured ? "0 18px 40px rgba(0,0,0,0.25)" : "0 10px 24px rgba(13,27,42,0.12)",
+            flexShrink: 0,
+        }}>
+            <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", background: COLORS.navyShine, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {photo ? (
+                    <img src={photo} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                ) : (
+                    <span style={{ fontFamily: FONTS.display, fontSize: featured ? 34 : 24, fontWeight: 700, color: COLORS.goldLight }}>{initials}</span>
+                )}
+            </div>
+        </div>
     );
 }
 
 // Navigation
 function Navbar({ page, setPage, notifCount }) {
-    const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
-
-    useEffect(() => {
-        const fn = () => setScrolled(window.scrollY > 40);
-        window.addEventListener("scroll", fn);
-        return () => window.removeEventListener("scroll", fn);
-    }, []);
 
     const links = [
         { key: "home", label: "Home" },
@@ -355,6 +723,7 @@ function Navbar({ page, setPage, notifCount }) {
         { key: "events", label: "Events" },
         { key: "gallery", label: "Gallery" },
         { key: "members", label: "Members" },
+        { key: "wishes", label: "Wishes" },
         { key: "news", label: "News" },
         { key: "contact", label: "Contact" },
         { key: "admin", label: "Admin" },
@@ -364,9 +733,8 @@ function Navbar({ page, setPage, notifCount }) {
         <>
             <nav style={{
                 position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000,
-                background: scrolled ? COLORS.navy : "rgba(13,27,42,0.85)",
-                backdropFilter: "blur(8px)",
-                borderBottom: scrolled ? `1px solid rgba(201,168,76,0.2)` : "none",
+                background: COLORS.navyShine,
+                borderBottom: `1px solid rgba(201,168,76,0.18)`,
                 transition: "all 0.3s",
             }}>
                 <div className="container-fluid" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 80 }}>
@@ -400,7 +768,9 @@ function Navbar({ page, setPage, notifCount }) {
             {/* Mobile Nav Overlay */}
             {menuOpen && (
                 <div className="mobile-nav-overlay">
-                    <div style={{ position: "absolute", top: 24, right: 24, fontSize: 32, color: COLORS.gold, cursor: "pointer" }} onClick={() => setMenuOpen(false)}>✕</div>
+                    <button aria-label="Close menu" style={{ position: "absolute", top: 24, right: 24, color: COLORS.gold, cursor: "pointer", background: "transparent", border: "none", padding: 8 }} onClick={() => setMenuOpen(false)}>
+                        <X size={32} />
+                    </button>
                     {links.map(l => (
                         <div key={l.key} style={{
                             fontFamily: FONTS.display, fontSize: 24, fontWeight: 600, color: page === l.key ? COLORS.gold : COLORS.white, cursor: "pointer"
@@ -599,19 +969,23 @@ function PageHome({ setPage, meetings, news }) {
                         <div className="divider divider-center" />
                         <h2 className="section-title">Serving Together in Christ</h2>
                     </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20 }}>
+                    <div className="premium-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20 }}>
                         {[
-                            { icon: "🙏", title: "Prayer Ministry", desc: "Interceding for our community daily" },
-                            { icon: "🎵", title: "Worship Team", desc: "Lifting high the name of Jesus" },
-                            { icon: "👶", title: "Children's Church", desc: "Nurturing young hearts for God" },
-                            { icon: "🔥", title: "Youth Ministry", desc: "Empowering the next generation" },
-                            { icon: "❤️", title: "Women's Fellowship", desc: "Growing women of faith" },
-                            { icon: "🤝", title: "Men's Ministry", desc: "Raising godly leaders" },
+                            { Icon: HandHeart, title: "Prayer Ministry", desc: "Interceding for our community daily" },
+                            { Icon: Music, title: "Worship Team", desc: "Lifting high the name of Jesus" },
+                            { Icon: Baby, title: "Children's Church", desc: "Nurturing young hearts for God" },
+                            { Icon: Flame, title: "Youth Ministry", desc: "Empowering the next generation" },
+                            { Icon: Heart, title: "Women's Fellowship", desc: "Growing women of faith" },
+                            { Icon: Handshake, title: "Men's Ministry", desc: "Raising godly leaders" },
+                            { Icon: BookOpen, title: "Bible Study", desc: "Growing deeper through Scripture" },
+                            { Icon: Home, title: "Home Fellowship", desc: "Building faith through small groups" },
+                            { Icon: UserRoundPlus, title: "Outreach Team", desc: "Welcoming new people with care" },
+                            { Icon: CircleDollarSign, title: "Missions Giving", desc: "Supporting Gospel work near and far" },
                         ].map(m => (
-                            <div key={m.title} style={{ textAlign: "center", padding: "32px 20px", border: `1px solid ${COLORS.creamDark}`, background: COLORS.white, transition: "all 0.2s", cursor: "default" }}
-                                onMouseEnter={e => { e.currentTarget.style.borderColor = COLORS.gold; e.currentTarget.style.background = COLORS.navy; e.currentTarget.querySelectorAll("h4,p").forEach(el => { el.style.color = COLORS.white; }); }}
-                                onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.creamDark; e.currentTarget.style.background = COLORS.white; e.currentTarget.querySelectorAll("h4").forEach(el => { el.style.color = COLORS.navy; }); e.currentTarget.querySelectorAll("p").forEach(el => { el.style.color = COLORS.textMuted; }); }}>
-                                <div style={{ fontSize: 32, marginBottom: 12 }}>{m.icon}</div>
+                            <div key={m.title} className="premium-card ministry-card" style={{ textAlign: "center", padding: "34px 22px", cursor: "default" }}
+                                onMouseEnter={e => { e.currentTarget.style.borderColor = COLORS.gold; e.currentTarget.style.background = COLORS.navyShine; e.currentTarget.querySelectorAll("h4,p").forEach(el => { el.style.color = COLORS.white; }); }}
+                                onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.line; e.currentTarget.style.background = COLORS.surface; e.currentTarget.querySelectorAll("h4").forEach(el => { el.style.color = COLORS.navy; }); e.currentTarget.querySelectorAll("p").forEach(el => { el.style.color = COLORS.textMuted; }); }}>
+                                <IconBadge Icon={m.Icon} style={{ marginBottom: 14 }} />
                                 <h4 style={{ fontFamily: FONTS.display, fontSize: 16, fontWeight: 600, color: COLORS.navy, marginBottom: 8, transition: "color 0.2s" }}>{m.title}</h4>
                                 <p style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.textMuted, lineHeight: 1.5, transition: "color 0.2s" }}>{m.desc}</p>
                             </div>
@@ -621,38 +995,30 @@ function PageHome({ setPage, meetings, news }) {
             </section>
 
             {/* Latest News */}
-            <section style={{ background: COLORS.navy }} className="section-padding">
+            <section style={{ background: COLORS.creamDark }} className="section-padding">
                 <div className="container-fluid">
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 48, flexWrap: "wrap", gap: 24 }}>
                         <div className="mobile-text-center" style={{ width: "100%", maxWidth: 600 }}>
                             <span className="section-tag">Church News</span>
                             <div className="divider mobile-hide" style={{ background: `linear-gradient(90deg, ${COLORS.gold}, transparent)` }} />
-                            <h2 style={{ fontFamily: FONTS.display, fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 600, color: COLORS.white }}>Latest Announcements</h2>
+                            <h2 style={{ fontFamily: FONTS.display, fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 600, color: COLORS.navy }}>Latest Announcements</h2>
                         </div>
                         <button className="btn-outline mobile-hide" onClick={() => setPage("news")}>View All</button>
                     </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 32 }}>
+                    <div className="premium-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 32 }}>
                         {news.slice(0, 3).map(n => (
-                            <div key={n.id} style={{ borderLeft: `3px solid ${COLORS.gold}`, paddingLeft: 20, paddingBottom: 16, borderBottom: `1px solid rgba(255,255,255,0.08)` }}>
+                            <div key={n.id} className="premium-card" style={{ background: COLORS.white, borderLeft: `3px solid ${COLORS.gold}`, padding: "24px 24px 22px", borderBottom: `1px solid ${COLORS.gold}33` }}>
                                 <span style={{ fontFamily: FONTS.body, fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: COLORS.gold }}>{n.category}</span>
-                                <h4 style={{ fontFamily: FONTS.display, fontSize: 18, fontWeight: 600, color: COLORS.white, margin: "8px 0" }}>{n.title}</h4>
-                                <p style={{ fontFamily: FONTS.body, fontSize: 14, color: "rgba(255,255,255,0.55)", lineHeight: 1.6, marginBottom: 12 }}>{n.body.slice(0, 100)}…</p>
-                                <span style={{ fontFamily: FONTS.body, fontSize: 12, color: "rgba(255,255,255,0.3)" }}>{n.date}</span>
+                                <h4 style={{ fontFamily: FONTS.display, fontSize: 18, fontWeight: 600, color: COLORS.navy, margin: "8px 0" }}>{n.title}</h4>
+                                <p style={{ fontFamily: FONTS.body, fontSize: 14, color: COLORS.textMuted, lineHeight: 1.6, marginBottom: 12 }}>{n.body.slice(0, 100)}…</p>
+                                <span style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.navyLight, fontWeight: 700 }}>{n.date}</span>
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* CTA */}
-            <section style={{ background: COLORS.gold, textAlign: "center" }} className="section-padding">
-                <div className="container-fluid">
-                    <DoveIcon size={48} color={COLORS.navy} />
-                    <h2 style={{ fontFamily: FONTS.display, fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 700, color: COLORS.navy, marginTop: 16, marginBottom: 16 }}>You Are Welcome Here</h2>
-                    <p style={{ fontFamily: FONTS.body, fontSize: 17, color: COLORS.navyMid, maxWidth: 500, margin: "0 auto 32px", lineHeight: 1.7 }}>No matter where you've been or what you've done — there is a place for you at Christ Revival Centre.</p>
-                    <button className="btn-primary" style={{ background: COLORS.navy, color: COLORS.gold }} onClick={() => setPage("contact")}>Plan Your Visit</button>
-                </div>
-            </section>
+        
         </div>
     );
 }
@@ -689,12 +1055,12 @@ function PageAbout() {
                 <div className="container-fluid">
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 32 }}>
                         {[
-                            { icon: "✝", title: "Our Mission", text: "To preach the Gospel of Jesus Christ with boldness and power, making disciples of all nations, baptizing them in the name of the Father, Son, and Holy Spirit." },
-                            { icon: "👁", title: "Our Vision", text: "To see every person in our community transformed by the love of God — healed, restored, and walking in their God-given purpose and destiny." },
-                            { icon: "📖", title: "Our Values", text: "We are Spirit-led, Word-based, and people-centered. We believe in prayer, worship, community, generous giving, and authentic discipleship." },
+                            { Icon: Church, title: "Our Mission", text: "To preach the Gospel of Jesus Christ with boldness and power, making disciples of all nations, baptizing them in the name of the Father, Son, and Holy Spirit." },
+                            { Icon: Eye, title: "Our Vision", text: "To see every person in our community transformed by the love of God — healed, restored, and walking in their God-given purpose and destiny." },
+                            { Icon: BookOpen, title: "Our Values", text: "We are Spirit-led, Word-based, and people-centered. We believe in prayer, worship, community, generous giving, and authentic discipleship." },
                         ].map(v => (
-                            <div key={v.title} style={{ textAlign: "center", padding: "40px 24px", border: `1px solid ${COLORS.creamDark}` }}>
-                                <div style={{ fontSize: 28, marginBottom: 16, color: COLORS.gold }}>{v.icon}</div>
+                            <div key={v.title} className="card" style={{ textAlign: "center", padding: "42px 26px" }}>
+                                <IconBadge Icon={v.Icon} style={{ marginBottom: 18 }} />
                                 <h3 style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 600, color: COLORS.navy, marginBottom: 12 }}>{v.title}</h3>
                                 <p style={{ fontFamily: FONTS.body, fontSize: 15, color: COLORS.textMuted, lineHeight: 1.8 }}>{v.text}</p>
                             </div>
@@ -893,7 +1259,7 @@ function PageSermons() {
                             </p>
                             <div>
                                 <a href={SERMONS[0].url} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 32px" }}>
-                                    <span style={{ fontSize: 18 }}>▶</span> WATCH FULL SERMON
+                                    <Play size={17} fill="currentColor" /> WATCH FULL SERMON
                                 </a>
                             </div>
                         </div>
@@ -932,7 +1298,7 @@ function PageSermons() {
                             
                             {/* Platform Badge */}
                             <div style={{ position: "absolute", bottom: 20, right: 20, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", padding: "8px 16px", borderRadius: 30, display: "flex", alignItems: "center", gap: 8, zIndex: 2 }}>
-                                <span style={{ color: COLORS.red, fontSize: 16 }}>▶</span>
+                                <Play size={16} color={COLORS.red} fill={COLORS.red} />
                                 <span style={{ fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, color: COLORS.white, letterSpacing: 1 }}>YOUTUBE</span>
                             </div>
                         </div>
@@ -974,7 +1340,7 @@ function PageSermons() {
                                     <p style={{ fontFamily: FONTS.accent, fontSize: 14, fontStyle: "italic", color: COLORS.navyLight, marginBottom: 16, flex: 1 }}>{s.verse}</p>
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `1px solid ${COLORS.creamDark}`, paddingTop: 14, marginTop: "auto" }}>
                                         <span style={{ fontSize: 13, color: COLORS.textMuted }}>{s.speaker}</span>
-                                        <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.gold }}>WATCH ▶</span>
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, color: COLORS.gold }}>WATCH <Play size={12} fill="currentColor" /></span>
                                     </div>
                                 </div>
                             </div>
@@ -989,7 +1355,6 @@ function PageSermons() {
 // ─── Page: Events ─────────────────────────────────────────────────────────────
 function PageEvents({ meetings }) {
     const liveEvents = meetings.filter(m => m.isLive);
-    const upcoming = meetings.filter(m => !m.isLive);
     const typeColors = { Worship: COLORS.navyLight, Prayer: COLORS.gold, Youth: "#27AE60", Revival: COLORS.red };
 
     return (
@@ -1014,7 +1379,7 @@ function PageEvents({ meetings }) {
                                 <div key={e.id} style={{ fontFamily: FONTS.display, fontSize: 20, color: COLORS.white, fontWeight: 600 }}>{e.title} — {e.time}</div>
                             ))}
                             <button style={{ marginLeft: "auto", background: COLORS.white, color: COLORS.red, border: "none", padding: "10px 24px", fontFamily: FONTS.body, fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", cursor: "pointer" }}>
-                                ▶ Join Live Stream
+                                <Play size={14} fill="currentColor" style={{ marginRight: 8, verticalAlign: "middle" }} /> Join Live Stream
                             </button>
                         </div>
                     </div>
@@ -1102,11 +1467,11 @@ function PageGallery() {
                             <div key={g.label} style={{ aspectRatio: i % 3 === 0 ? "16/12" : "4/3", background: g.color, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", position: "relative", overflow: "hidden", gridColumn: i % 5 === 0 ? "span 2" : "span 1" }}
                                 onMouseEnter={e => e.currentTarget.querySelector(".overlay").style.opacity = "1"}
                                 onMouseLeave={e => e.currentTarget.querySelector(".overlay").style.opacity = "0"}>
-                                <div style={{ fontSize: 48, opacity: 0.3 }}>{g.icon}</div>
+                                <g.Icon size={54} color={COLORS.white} strokeWidth={1.5} style={{ opacity: 0.32 }} />
                                 <div style={{ fontFamily: FONTS.display, fontSize: 20, fontWeight: 600, color: COLORS.white, opacity: 0.5, marginTop: 8 }}>{g.label}</div>
                                 <div className="overlay" style={{ position: "absolute", inset: 0, background: `rgba(201,168,76,0.85)`, display: "flex", alignItems: "center", justifyContent: "center", opacity: 0, transition: "opacity 0.3s" }}>
                                     <div style={{ textAlign: "center" }}>
-                                        <div style={{ fontSize: 36, marginBottom: 8 }}>{g.icon}</div>
+                                        <g.Icon size={38} color={COLORS.navy} strokeWidth={1.7} style={{ marginBottom: 8 }} />
                                         <div style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 700, color: COLORS.navy }}>{g.label}</div>
                                         <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.navyMid, marginTop: 4 }}>Click to view</div>
                                     </div>
@@ -1115,7 +1480,7 @@ function PageGallery() {
                         ))}
                     </div>
                     <div style={{ background: COLORS.creamDark, padding: "40px", marginTop: 40, textAlign: "center", border: `2px dashed ${COLORS.gold}` }}>
-                        <div style={{ fontSize: 32, marginBottom: 8 }}>📷</div>
+                        <Camera size={34} color={COLORS.gold} style={{ marginBottom: 8 }} />
                         <p style={{ fontFamily: FONTS.body, fontSize: 15, color: COLORS.textMuted }}>Photo uploads are managed through the Admin panel. Connect your S3 bucket to enable full gallery management.</p>
                     </div>
                 </div>
@@ -1143,12 +1508,12 @@ function PageMembers({ members }) {
                     {/* Today's Celebrations */}
                     {todayNotes.length > 0 && (
                         <div style={{ background: COLORS.gold, padding: "28px 32px", marginBottom: 32, display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-                            <div style={{ fontSize: 36 }}>🎉</div>
+                            <Gift size={38} color={COLORS.navy} strokeWidth={1.7} />
                             <div>
                                 <div style={{ fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: COLORS.navyMid }}>Celebrating Today</div>
                                 {todayNotes.map((n, i) => (
-                                    <div key={i} style={{ fontFamily: FONTS.display, fontSize: 20, fontWeight: 600, color: COLORS.navy }}>
-                                        {n.type === "birthday" ? "🎂" : "💍"} {n.name} — Happy {n.type === "birthday" ? "Birthday" : "Wedding Anniversary"}!
+                                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONTS.display, fontSize: 20, fontWeight: 600, color: COLORS.navy }}>
+                                        <CelebrationIcon type={n.type} color={COLORS.navy} /> {n.name} — Happy {n.type === "birthday" ? "Birthday" : "Wedding Anniversary"}!
                                     </div>
                                 ))}
                             </div>
@@ -1169,8 +1534,8 @@ function PageMembers({ members }) {
                                             <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}>{m.role} · {m.phone}</div>
                                         </div>
                                         <div style={{ textAlign: "right" }} className="mobile-text-center">
-                                            {m.birthday && <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}>🎂 {m.birthday}</div>}
-                                            {m.anniversary && <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}>💍 {m.anniversary}</div>}
+                                            {m.birthday && <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 6, fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}><Cake size={14} /> {m.birthday}</div>}
+                                            {m.anniversary && <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 6, fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}><HeartHandshake size={14} /> {m.anniversary}</div>}
                                         </div>
                                     </div>
                                 ))}
@@ -1184,7 +1549,7 @@ function PageMembers({ members }) {
                                     <p style={{ fontFamily: FONTS.body, fontSize: 14, color: "rgba(255,255,255,0.5)", textAlign: "center", padding: "20px 0" }}>No upcoming celebrations in the next 7 days.</p>
                                 ) : upcoming.map((n, i) => (
                                     <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 0", borderBottom: `1px solid rgba(255,255,255,0.08)` }}>
-                                        <div style={{ fontSize: 24 }}>{n.type === "birthday" ? "🎂" : "💍"}</div>
+                                        <CelebrationIcon type={n.type} size={24} />
                                         <div style={{ flex: 1 }}>
                                             <div style={{ fontFamily: FONTS.body, fontSize: 14, fontWeight: 700, color: COLORS.white }}>{n.name}</div>
                                             <div style={{ fontFamily: FONTS.body, fontSize: 12, color: "rgba(255,255,255,0.5)" }}>{n.type === "birthday" ? "Birthday" : "Anniversary"} · {n.role}</div>
@@ -1204,6 +1569,128 @@ function PageMembers({ members }) {
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
+        </div>
+    );
+}
+
+function TodayShowcase({ wishes, type }) {
+    const isBirthday = type === "birthday";
+    const Icon = isBirthday ? Cake : HeartHandshake;
+    const [isFullscreen, setIsFullscreen] = useState(false);
+
+    useEffect(() => {
+        const handleFullscreenChange = () => setIsFullscreen(document.fullscreenElement?.classList.contains("today-showcase") || false);
+        document.addEventListener("fullscreenchange", handleFullscreenChange);
+        return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    }, []);
+
+    function toggleFullscreen(event) {
+        const card = event.currentTarget.closest(".today-showcase");
+        if (document.fullscreenElement) {
+            document.exitFullscreen?.();
+        } else if (card?.requestFullscreen) {
+            card.requestFullscreen();
+        }
+    }
+
+    return (
+        <div className="premium-card today-showcase" style={{ minHeight: "calc(100vh - 150px)", padding: "clamp(34px, 6vw, 76px)", background: COLORS.navyShine, color: COLORS.white, border: `1px solid rgba(201,168,76,0.45)`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
+            <button className="today-fullscreen-btn" onClick={toggleFullscreen} style={{ position: "absolute", top: 18, right: 18, zIndex: 4, display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", color: COLORS.goldLight, border: `1px solid rgba(201,168,76,0.36)`, padding: "10px 14px", borderRadius: 999, fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", cursor: "pointer" }}>
+                {isFullscreen ? <Minimize size={15} /> : <Expand size={15} />} {isFullscreen ? "Exit Full Screen" : "Full Screen"}
+            </button>
+            <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 18% 18%, rgba(201,168,76,0.24), transparent 26%), radial-gradient(circle at 82% 20%, rgba(255,255,255,0.14), transparent 24%), radial-gradient(circle at 50% 92%, rgba(201,168,76,0.18), transparent 28%)`, zIndex: 0 }} />
+            <span className="wish-orb" style={{ width: 120, height: 120, left: "8%", top: "14%" }} />
+            <span className="wish-orb" style={{ width: 76, height: 76, right: "12%", top: "22%" }} />
+            <span className="wish-orb" style={{ width: 96, height: 96, right: "18%", bottom: "14%" }} />
+            {[12, 22, 34, 46, 58, 70, 82].map((left, index) => (
+                <span key={left} className="confetti-piece" style={{ left: `${left}%`, top: `${12 + (index % 3) * 18}%`, transform: `rotate(${index * 18}deg)` }} />
+            ))}
+
+            <div style={{ position: "relative", zIndex: 1, width: "100%" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.1)", border: `1px solid rgba(201,168,76,0.35)`, color: COLORS.goldLight, padding: "9px 18px", borderRadius: 999, fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: "uppercase", marginBottom: 24 }}>
+                    <Icon size={16} /> Today's {isBirthday ? "Birthday" : "Wedding"} Wishes
+                </div>
+                <h2 style={{ fontFamily: FONTS.display, fontSize: "clamp(52px, 8vw, 112px)", lineHeight: 0.95, color: COLORS.white, marginBottom: 14 }}>
+                    {isBirthday ? "Happy Birthday" : "Happy Wedding Anniversary"}
+                </h2>
+                <p className="today-message" style={{ fontFamily: FONTS.accent, fontSize: "clamp(20px, 3vw, 32px)", fontStyle: "italic", color: COLORS.goldLight, marginBottom: 42 }}>
+                    {isBirthday ? "May this new year be filled with grace, joy, and God's abundant favor." : "May your family continue to shine with love, unity, and God's blessing."}
+                </p>
+
+                {wishes.length > 0 ? (
+                    <div className="today-people" style={{ display: "flex", justifyContent: "center", gap: "clamp(22px, 5vw, 64px)", flexWrap: "wrap" }}>
+                    {wishes.map(wish => (
+                        <div key={`${wish.type}-${wish.name}`} className="today-person" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, minWidth: 180 }}>
+                            <MemberPortrait name={wish.name} photo={wish.photo} size={160} featured />
+                            <div className="today-person-info">
+                                <h3 className="today-person-name" style={{ fontFamily: FONTS.display, fontSize: 27, color: COLORS.white, marginBottom: 6 }}>{wish.name}</h3>
+                                <div className="today-person-meta" style={{ fontFamily: FONTS.body, fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "rgba(255,255,255,0.58)" }}>{wish.role} · {wish.displayDate}</div>
+                            </div>
+                        </div>
+                    ))}
+                    </div>
+                ) : (
+                    <div style={{ margin: "0 auto", maxWidth: 760, background: "rgba(255,255,255,0.1)", border: `1px solid rgba(201,168,76,0.28)`, padding: "28px", fontFamily: FONTS.display, fontSize: 26, color: COLORS.white }}>
+                        No {isBirthday ? "birthday" : "wedding anniversary"} wishes for today.
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// ─── Page: Wishes ────────────────────────────────────────────────────────────
+function PageWishes({ members }) {
+    const wishes = getWishEvents(members);
+    const todayWishes = wishes.filter(w => w.days === 0);
+    const todayBirthdays = todayWishes.filter(w => w.type === "birthday");
+    const todayAnniversaries = todayWishes.filter(w => w.type === "anniversary");
+    const [wishType, setWishType] = useState("birthday");
+    const selectedWishes = wishType === "birthday" ? todayBirthdays : todayAnniversaries;
+
+    return (
+        <div style={{ paddingTop: 70 }}>
+            <section className="wishes-hero" style={{ background: COLORS.navyShine, padding: "90px 24px 70px", textAlign: "center", position: "relative", overflow: "hidden" }}>
+                <div className="cross-bg" style={{ position: "absolute", inset: 0 }} />
+                <div className="container-fluid" style={{ position: "relative" }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 16 }}>
+                        <span style={{ width: 38, height: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 8, background: "rgba(255,255,255,0.1)", border: `1px solid rgba(201,168,76,0.28)` }}>
+                            <Gift size={20} color={COLORS.gold} />
+                        </span>
+                        <span className="section-tag" style={{ margin: 0 }}>Family Celebrations</span>
+                    </div>
+                    <h1 style={{ fontFamily: FONTS.display, fontSize: "clamp(38px, 5vw, 68px)", fontWeight: 700, color: COLORS.white, marginTop: 8 }}>Birthday & Wedding Wishes</h1>
+                    <p style={{ fontFamily: FONTS.body, fontSize: 17, color: "rgba(255,255,255,0.68)", maxWidth: 680, margin: "18px auto 0", lineHeight: 1.7 }}>
+                        Automatically prepared from member birthdays and family wedding anniversary dates.
+                    </p>
+                </div>
+            </section>
+
+            <section className="section-padding" style={{ background: COLORS.creamDark }}>
+                <div className="container-fluid">
+                    <div className="wish-type-switch" style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap", marginBottom: 28 }}>
+                        {[
+                            { key: "birthday", label: "Birthday", Icon: Cake, count: todayBirthdays.length },
+                            { key: "anniversary", label: "Wedding", Icon: HeartHandshake, count: todayAnniversaries.length },
+                        ].map(item => (
+                            <button key={item.key} onClick={() => setWishType(item.key)} style={{
+                                display: "inline-flex", alignItems: "center", gap: 10, padding: "13px 24px",
+                                border: `1px solid ${wishType === item.key ? COLORS.gold : COLORS.line}`,
+                                background: wishType === item.key ? COLORS.navyShine : COLORS.surface,
+                                color: wishType === item.key ? COLORS.white : COLORS.navy,
+                                fontFamily: FONTS.body, fontSize: 12, fontWeight: 700, letterSpacing: 2,
+                                textTransform: "uppercase", cursor: "pointer", borderRadius: 999,
+                                boxShadow: wishType === item.key ? "0 16px 36px rgba(13,27,42,0.18)" : "none"
+                            }}>
+                                <item.Icon size={16} color={wishType === item.key ? COLORS.goldLight : COLORS.gold} />
+                                {item.label} ({item.count})
+                            </button>
+                        ))}
+                    </div>
+
+                    <TodayShowcase wishes={selectedWishes} type={wishType} />
                 </div>
             </section>
         </div>
@@ -1241,7 +1728,9 @@ function PageNews({ news }) {
                     </div>
                     {selected ? (
                         <div>
-                            <button onClick={() => setSelected(null)} style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.gold, background: "none", border: "none", cursor: "pointer", marginBottom: 24 }}>← Back to News</button>
+                            <button onClick={() => setSelected(null)} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: FONTS.body, fontSize: 13, color: COLORS.gold, background: "none", border: "none", cursor: "pointer", marginBottom: 24 }}>
+                                <ArrowLeft size={15} /> Back to News
+                            </button>
                             <div style={{ background: COLORS.white, padding: "clamp(24px, 5vw, 40px)", border: `1px solid ${COLORS.creamDark}`, borderTop: `4px solid ${catColors[selected.category] || COLORS.gold}` }}>
                                 <span style={{ fontFamily: FONTS.body, fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: catColors[selected.category] || COLORS.gold }}>{selected.category}</span>
                                 <h2 style={{ fontFamily: FONTS.display, fontSize: "clamp(24px, 3vw, 36px)", fontWeight: 600, color: COLORS.navy, margin: "12px 0" }}>{selected.title}</h2>
@@ -1261,7 +1750,7 @@ function PageNews({ news }) {
                                         </div>
                                         <div style={{ textAlign: "right", flexShrink: 0 }}>
                                             <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}>{n.date}</div>
-                                            <div style={{ fontFamily: FONTS.body, fontSize: 12, fontWeight: 700, color: COLORS.navyLight, marginTop: 8 }}>Read More →</div>
+                                            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONTS.body, fontSize: 12, fontWeight: 700, color: COLORS.navyLight, marginTop: 8 }}>Read More <ArrowRight size={13} /></div>
                                         </div>
                                     </div>
                                 </div>
@@ -1300,33 +1789,26 @@ function PageContact() {
                         <div className="divider" />
                         <h2 className="section-title" style={{ marginBottom: 32 }}>We'd Love to<br />Meet You</h2>
                         {[
-                            { icon: "📍", title: "Address", info: "Trivandrum-Nagercoil Hwy,\nAzhagiyamandapam, Vaikundapuram,\nTamil Nadu - 629167" },
-                            { icon: "🕐", title: "Sunday Service", info: "9:00 AM — Morning Worship\n11:00 AM — Sunday School" },
-                            { icon: "📞", title: "Phone", info: "+91 94440 12345\n+91 98765 67890" },
-                            { icon: "✉️", title: "Email", info: "info@christrevival.church\npastor@christrevival.church" },
+                            { Icon: MapPin, title: "Address", info: "Trivandrum-Nagercoil Hwy,\nAzhagiyamandapam, Vaikundapuram,\nTamil Nadu - 629167" },
+                            { Icon: Clock, title: "Sunday Service", info: "9:00 AM — Morning Worship\n11:00 AM — Sunday School" },
+                            { Icon: Phone, title: "Phone", info: "+91 94440 12345\n+91 98765 67890" },
+                            { Icon: Mail, title: "Email", info: "info@christrevival.church\npastor@christrevival.church" },
                         ].map(c => (
                             <div key={c.title} style={{ display: "flex", gap: 20, marginBottom: 28, paddingBottom: 28, borderBottom: `1px solid ${COLORS.creamDark}` }}>
-                                <div style={{ fontSize: 22, flexShrink: 0 }}>{c.icon}</div>
+                                <IconBadge Icon={c.Icon} size={21} style={{ width: 44, height: 44, flexShrink: 0 }} />
                                 <div>
                                     <div style={{ fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: COLORS.gold, marginBottom: 4 }}>{c.title}</div>
                                     <div style={{ fontFamily: FONTS.body, fontSize: 15, color: COLORS.text, lineHeight: 1.7, whiteSpace: "pre-line" }}>{c.info}</div>
                                 </div>
                             </div>
                         ))}
-                        {/* Map placeholder */}
-                        <div style={{ background: COLORS.creamDark, height: 200, display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${COLORS.creamDark}` }}>
-                            <div style={{ textAlign: "center" }}>
-                                <div style={{ fontSize: 32 }}>🗺️</div>
-                                <p style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.textMuted, marginTop: 8 }}>Google Maps Integration<br />Azhagiyamandapam, TN</p>
-                            </div>
-                        </div>
                     </div>
                     {/* Form */}
                     <div>
                         <h3 style={{ fontFamily: FONTS.display, fontSize: 28, fontWeight: 600, color: COLORS.navy, marginBottom: 32 }}>Send Us a Message</h3>
                         {sent ? (
                             <div style={{ background: COLORS.gold, padding: "32px", textAlign: "center" }}>
-                                <div style={{ fontSize: 40, marginBottom: 16 }}>✝️</div>
+                                <CrossIcon size={40} color={COLORS.navy} />
                                 <h4 style={{ fontFamily: FONTS.display, fontSize: 24, fontWeight: 600, color: COLORS.navy, marginBottom: 8 }}>Message Received!</h4>
                                 <p style={{ fontFamily: FONTS.body, fontSize: 15, color: COLORS.navyMid }}>Thank you for reaching out. Our team will respond within 24 hours.</p>
                                 <button className="btn-primary" style={{ marginTop: 20 }} onClick={() => setSent(false)}>Send Another</button>
@@ -1352,7 +1834,7 @@ function PageContact() {
                                     </div>
                                 </div>
                                 <div><label>Message *</label><textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} placeholder="Write your message here…" rows={5} /></div>
-                                <button className="btn-primary" onClick={submit}>Send Message →</button>
+                                <button className="btn-primary" onClick={submit}>Send Message <Send size={14} /></button>
                             </div>
                         )}
                         {/* Prayer Request Box */}
@@ -1377,6 +1859,7 @@ function PageContact() {
 function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }) {
     const [tab, setTab] = useState("meetings");
     const [loggedIn, setLoggedIn] = useState(false);
+    const [adminId, setAdminId] = useState("");
     const [pw, setPw] = useState("");
     const [loginErr, setLoginErr] = useState(false);
 
@@ -1386,9 +1869,10 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
     const [newsForm, setNewsForm] = useState({ title: "", body: "", category: "Announcement" });
     // New member form
     const [memForm, setMemForm] = useState({ name: "", role: "", phone: "", birthday: "", anniversary: "" });
+    const [liveForm, setLiveForm] = useState({ url: "", title: "", desc: "" });
 
     function login() {
-        if (pw === "admin123") { setLoggedIn(true); setLoginErr(false); }
+        if (adminId.trim() === ADMIN_CREDENTIALS.id && pw === ADMIN_CREDENTIALS.password) { setLoggedIn(true); setLoginErr(false); }
         else setLoginErr(true);
     }
 
@@ -1417,6 +1901,40 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
         setMeetings(prev => prev.map(m => m.id === id ? { ...m, isLive: !m.isLive } : m));
     }
 
+    function startLiveStream() {
+        const title = liveForm.title.trim() || "Live: Sunday Worship Service";
+        setMeetings(prev => {
+            const existingLive = prev.find(m => m.isLive);
+            if (existingLive) {
+                return prev.map(m => m.id === existingLive.id ? {
+                    ...m,
+                    title,
+                    desc: liveForm.desc.trim() || m.desc,
+                    speaker: "Christ Revival Centre",
+                    type: "Revival",
+                    time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+                    liveUrl: liveForm.url.trim() || m.liveUrl,
+                    isLive: true,
+                } : m);
+            }
+            return [{
+                id: Date.now(),
+                title,
+                date: new Date().toISOString().split("T")[0],
+                time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+                type: "Revival",
+                desc: liveForm.desc.trim() || "Join us live for worship, prayer, and the Word.",
+                speaker: "Christ Revival Centre",
+                liveUrl: liveForm.url.trim(),
+                isLive: true,
+            }, ...prev];
+        });
+    }
+
+    function endLiveStream() {
+        setMeetings(prev => prev.map(m => m.isLive ? { ...m, isLive: false } : m));
+    }
+
     function deleteEvent(id) { setMeetings(prev => prev.filter(m => m.id !== id)); }
     function deleteNews(id) { setNews(prev => prev.filter(n => n.id !== id)); }
 
@@ -1428,22 +1946,26 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                     <h2 style={{ fontFamily: FONTS.display, fontSize: 28, fontWeight: 700, color: COLORS.navy, margin: "16px 0 8px" }}>Admin Login</h2>
                     <p style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.textMuted, marginBottom: 28 }}>Christ Revival Centre Dashboard</p>
                     <div style={{ marginBottom: 16 }}>
-                        <label>Password</label>
-                        <input type="password" value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => e.key === "Enter" && login()} placeholder="Enter admin password" />
+                        <label>Admin ID</label>
+                        <input value={adminId} onChange={e => setAdminId(e.target.value)} onKeyDown={e => e.key === "Enter" && login()} placeholder="Enter admin ID" autoComplete="username" />
                     </div>
-                    {loginErr && <p style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.red, marginBottom: 12 }}>Incorrect password. Try "admin123"</p>}
+                    <div style={{ marginBottom: 16 }}>
+                        <label>Password</label>
+                        <input type="password" value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => e.key === "Enter" && login()} placeholder="Enter admin password" autoComplete="current-password" />
+                    </div>
+                    {loginErr && <p style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.red, marginBottom: 12 }}>Incorrect admin ID or password.</p>}
                     <button className="btn-primary" style={{ width: "100%" }} onClick={login}>Sign In</button>
-                    <p style={{ fontFamily: FONTS.body, fontSize: 11, color: COLORS.textMuted, marginTop: 16 }}>Demo password: admin123</p>
+                    <p style={{ fontFamily: FONTS.body, fontSize: 11, color: COLORS.textMuted, marginTop: 16 }}>Admin ID: crcadmin · Password: crc@2025</p>
                 </div>
             </div>
         );
     }
 
     const tabs = [
-        { key: "meetings", label: "📅 Meetings" },
-        { key: "news", label: "📰 News & Posts" },
-        { key: "members", label: "👥 Members" },
-        { key: "live", label: "🔴 Live Stream" },
+        { key: "meetings", label: "Meetings", Icon: CalendarDays },
+        { key: "news", label: "News & Posts", Icon: Newspaper },
+        { key: "members", label: "Members", Icon: Users },
+        { key: "live", label: "Live Stream", Icon: Radio },
     ];
 
     return (
@@ -1470,8 +1992,11 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                             background: tab === t.key ? COLORS.cream : COLORS.white,
                             color: tab === t.key ? COLORS.navy : COLORS.textMuted,
                             borderBottom: tab === t.key ? `3px solid ${COLORS.gold}` : "3px solid transparent",
-                            whiteSpace: "nowrap"
-                        }}>{t.label}</button>
+                            whiteSpace: "nowrap",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 8
+                        }}><t.Icon size={16} />{t.label}</button>
                     ))}
                 </div>
             </div>
@@ -1499,7 +2024,7 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                                     <input type="checkbox" id="live" checked={evForm.isLive} onChange={e => setEvForm({ ...evForm, isLive: e.target.checked })} style={{ width: "auto" }} />
                                     <label htmlFor="live" style={{ margin: 0, fontFamily: FONTS.body, fontSize: 13, color: COLORS.text, textTransform: "none", letterSpacing: 0 }}>Mark as Live / Streaming Now</label>
                                 </div>
-                                <button className="btn-primary" onClick={addMeeting}>Post Meeting →</button>
+                                <button className="btn-primary" onClick={addMeeting}>Post Meeting <ArrowRight size={14} /></button>
                             </div>
                         </div>
                         {/* List */}
@@ -1518,7 +2043,7 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                                         <button onClick={() => toggleLive(m.id)} style={{ fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, background: m.isLive ? COLORS.red : COLORS.creamDark, color: m.isLive ? COLORS.white : COLORS.text, border: "none", padding: "6px 12px", cursor: "pointer" }}>
                                             {m.isLive ? "Stop Live" : "Go Live"}
                                         </button>
-                                        <button onClick={() => deleteEvent(m.id)} style={{ fontFamily: FONTS.body, fontSize: 11, background: "none", border: `1px solid ${COLORS.creamDark}`, color: COLORS.textMuted, padding: "6px 10px", cursor: "pointer" }}>✕</button>
+                                        <button aria-label={`Delete ${m.title}`} onClick={() => deleteEvent(m.id)} style={{ background: "none", border: `1px solid ${COLORS.creamDark}`, color: COLORS.textMuted, padding: "6px 10px", cursor: "pointer", display: "inline-flex", alignItems: "center" }}><Trash2 size={14} /></button>
                                     </div>
                                 ))}
                             </div>
@@ -1538,7 +2063,7 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                                     </select>
                                 </div>
                                 <div><label>Content *</label><textarea value={newsForm.body} onChange={e => setNewsForm({ ...newsForm, body: e.target.value })} rows={6} placeholder="Write your post content here..." /></div>
-                                <button className="btn-primary" onClick={addNews}>Publish Post →</button>
+                                <button className="btn-primary" onClick={addNews}>Publish Post <ArrowRight size={14} /></button>
                             </div>
                         </div>
                         <div>
@@ -1551,7 +2076,7 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                                             <div style={{ fontFamily: FONTS.body, fontSize: 14, fontWeight: 700, color: COLORS.navy, margin: "4px 0 2px" }}>{n.title}</div>
                                             <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}>{n.date}</div>
                                         </div>
-                                        <button onClick={() => deleteNews(n.id)} style={{ fontFamily: FONTS.body, fontSize: 11, background: "none", border: `1px solid ${COLORS.creamDark}`, color: COLORS.textMuted, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}>✕</button>
+                                        <button aria-label={`Delete ${n.title}`} onClick={() => deleteNews(n.id)} style={{ background: "none", border: `1px solid ${COLORS.creamDark}`, color: COLORS.textMuted, padding: "6px 10px", cursor: "pointer", flexShrink: 0, display: "inline-flex", alignItems: "center" }}><Trash2 size={14} /></button>
                                     </div>
                                 ))}
                             </div>
@@ -1577,7 +2102,7 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                                     <div><label>Birthday (MM-DD)</label><input value={memForm.birthday} onChange={e => setMemForm({ ...memForm, birthday: e.target.value })} placeholder="e.g. 04-27" /></div>
                                     <div><label>Anniversary (MM-DD)</label><input value={memForm.anniversary} onChange={e => setMemForm({ ...memForm, anniversary: e.target.value })} placeholder="e.g. 06-15" /></div>
                                 </div>
-                                <button className="btn-primary" onClick={addMember}>Add Member →</button>
+                                <button className="btn-primary" onClick={addMember}>Add Member <ArrowRight size={14} /></button>
                             </div>
                         </div>
                         <div>
@@ -1590,7 +2115,11 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                                         </div>
                                         <div style={{ flex: 1 }}>
                                             <div style={{ fontFamily: FONTS.body, fontSize: 14, fontWeight: 700, color: COLORS.navy }}>{m.name}</div>
-                                            <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}>{m.role} {m.birthday ? `· 🎂 ${m.birthday}` : ""} {m.anniversary ? `· 💍 ${m.anniversary}` : ""}</div>
+                                            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontFamily: FONTS.body, fontSize: 12, color: COLORS.textMuted }}>
+                                                <span>{m.role}</span>
+                                                {m.birthday && <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Cake size={13} /> {m.birthday}</span>}
+                                                {m.anniversary && <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><HeartHandshake size={13} /> {m.anniversary}</span>}
+                                            </div>
                                         </div>
                                     </div>
                                 ))}
@@ -1605,22 +2134,22 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
                             <h3 style={{ fontFamily: FONTS.display, fontSize: 26, fontWeight: 600, color: COLORS.navy, marginBottom: 8 }}>Live Stream Control</h3>
                             <p style={{ fontFamily: FONTS.body, fontSize: 14, color: COLORS.textMuted, marginBottom: 32 }}>Control your live stream and embed your YouTube / Facebook Live link here.</p>
                             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                                <div><label>Live Stream URL (YouTube / Facebook)</label><input placeholder="https://youtube.com/live/..." /></div>
-                                <div><label>Stream Title</label><input placeholder="Live: Sunday Worship Service" /></div>
-                                <div><label>Stream Description</label><textarea rows={3} placeholder="Join us live for..." /></div>
+                                <div><label>Live Stream URL (YouTube / Facebook)</label><input value={liveForm.url} onChange={e => setLiveForm({ ...liveForm, url: e.target.value })} placeholder="https://youtube.com/live/..." /></div>
+                                <div><label>Stream Title</label><input value={liveForm.title} onChange={e => setLiveForm({ ...liveForm, title: e.target.value })} placeholder="Live: Sunday Worship Service" /></div>
+                                <div><label>Stream Description</label><textarea value={liveForm.desc} onChange={e => setLiveForm({ ...liveForm, desc: e.target.value })} rows={3} placeholder="Join us live for..." /></div>
                                 <div style={{ background: COLORS.creamDark, padding: "20px", display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
                                     <div>
                                         <div style={{ fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: COLORS.textMuted }}>Currently Live Events</div>
                                         {meetings.filter(m => m.isLive).length === 0
                                             ? <div style={{ fontFamily: FONTS.body, fontSize: 14, color: COLORS.textMuted, marginTop: 4 }}>No events are currently live</div>
                                             : meetings.filter(m => m.isLive).map(m => (
-                                                <div key={m.id} style={{ fontFamily: FONTS.body, fontSize: 14, fontWeight: 700, color: COLORS.red, marginTop: 4 }}>🔴 {m.title}</div>
+                                                <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: FONTS.body, fontSize: 14, fontWeight: 700, color: COLORS.red, marginTop: 4 }}><span style={{ width: 8, height: 8, background: COLORS.red, borderRadius: "50%" }} /> {m.title}</div>
                                             ))
                                         }
                                     </div>
                                 </div>
-                                <button className="btn-primary" style={{ background: COLORS.red, padding: "16px" }}>🔴 Start Live Stream</button>
-                                <button className="btn-outline">⬛ End Live Stream</button>
+                                <button className="btn-primary" style={{ background: COLORS.red, padding: "16px" }} onClick={startLiveStream}><Radio size={16} /> Start Live Stream</button>
+                                <button className="btn-outline" onClick={endLiveStream}><Square size={14} /> End Live Stream</button>
                             </div>
                             <div style={{ marginTop: 32, padding: "20px", background: COLORS.navy }}>
                                 <div style={{ fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: COLORS.gold, marginBottom: 8 }}>Tech Stack Note</div>
@@ -1639,7 +2168,7 @@ function PageAdmin({ meetings, setMeetings, news, setNews, members, setMembers }
 // ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer({ setPage }) {
     return (
-        <footer style={{ background: "#080F17", color: COLORS.white, padding: "64px 0 32px" }}>
+        <footer style={{ background: COLORS.navyShine, color: COLORS.white, padding: "64px 0 32px" }}>
             <div className="container-fluid">
                 <div className="footer-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 48, marginBottom: 48 }}>
                     {/* Brand */}
@@ -1654,17 +2183,17 @@ function Footer({ setPage }) {
                             Tamil Nadu - 629167
                         </p>
                         <div className="footer-social" style={{ display: "flex", gap: 12 }}>
-                            <a href="https://www.facebook.com/ChristRevivalCentre" target="_blank" rel="noopener noreferrer" style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)", fontSize: 14, color: "inherit", textDecoration: "none" }}>f</a>
-                            <a href="https://www.youtube.com/@ChristRevivalCentre" target="_blank" rel="noopener noreferrer" style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)", fontSize: 14, color: "inherit", textDecoration: "none" }}>▶</a>
-                            <div style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)", fontSize: 14 }}>💬</div>
-                            <div style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)", fontSize: 14 }}>◆</div>
+                            <a aria-label="Facebook" href="https://www.facebook.com/ChristRevivalCentre" target="_blank" rel="noopener noreferrer" style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)", color: "inherit", textDecoration: "none" }}><Users size={16} /></a>
+                            <a aria-label="YouTube" href="https://www.youtube.com/@ChristRevivalCentre" target="_blank" rel="noopener noreferrer" style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)", color: "inherit", textDecoration: "none" }}><Play size={17} fill="currentColor" /></a>
+                            <div aria-label="Message" style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)" }}><MessageCircle size={16} /></div>
+                            <div aria-label="Ministry" style={{ width: 36, height: 36, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)" }}><Church size={16} /></div>
                         </div>
                     </div>
 
                     {/* Quick Links */}
                     <div>
                         <div style={{ fontFamily: FONTS.body, fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: "uppercase", color: COLORS.gold, marginBottom: 16 }}>Quick Links</div>
-                        {["home", "about", "sermons", "events", "gallery", "contact"].map(l => (
+                        {["home", "about", "sermons", "events", "gallery", "wishes", "contact"].map(l => (
                             <div key={l} onClick={() => setPage(l)} style={{ fontFamily: FONTS.body, fontSize: 14, color: "rgba(255,255,255,0.5)", marginBottom: 10, cursor: "pointer", textTransform: "capitalize", transition: "color 0.2s" }}
                                 onMouseEnter={e => e.target.style.color = COLORS.gold}
                                 onMouseLeave={e => e.target.style.color = "rgba(255,255,255,0.5)"}>
@@ -1702,15 +2231,23 @@ function Footer({ setPage }) {
 // ─── App Root ─────────────────────────────────────────────────────────────────
 export default function App() {
     const [page, setPage] = useState("home");
-    const [meetings, setMeetings] = useState(INITIAL_MEETINGS);
-    const [news, setNews] = useState(INITIAL_NEWS);
-    const [members, setMembers] = useState(MEMBERS);
+    const [meetings, setMeetings] = useState(() => loadStoredState("crc-meetings", INITIAL_MEETINGS));
+    const [news, setNews] = useState(() => loadStoredState("crc-news", INITIAL_NEWS));
+    const [members, setMembers] = useState(() => {
+        const storedMembers = loadStoredState("crc-members", MEMBERS);
+        if (localStorage.getItem("crc-wishes-demo-date") === "05-20") return storedMembers;
+        localStorage.setItem("crc-wishes-demo-date", "05-20");
+        return applyTodayWishDemoDates(storedMembers);
+    });
 
     const upcoming = getUpcomingNotifications(members);
     const notifCount = upcoming.filter(n => n.days <= 3).length;
 
     // Scroll to top on page change
     useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [page]);
+    useEffect(() => { localStorage.setItem("crc-meetings", JSON.stringify(meetings)); }, [meetings]);
+    useEffect(() => { localStorage.setItem("crc-news", JSON.stringify(news)); }, [news]);
+    useEffect(() => { localStorage.setItem("crc-members", JSON.stringify(members)); }, [members]);
 
     const renderPage = () => {
         switch (page) {
@@ -1720,6 +2257,7 @@ export default function App() {
             case "events": return <PageEvents meetings={meetings} />;
             case "gallery": return <PageGallery />;
             case "members": return <PageMembers members={members} />;
+            case "wishes": return <PageWishes members={members} />;
             case "news": return <PageNews news={news} />;
             case "contact": return <PageContact />;
             case "admin": return <PageAdmin meetings={meetings} setMeetings={setMeetings} news={news} setNews={setNews} members={members} setMembers={setMembers} />;
